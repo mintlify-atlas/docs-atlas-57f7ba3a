@@ -1,0 +1,163 @@
+---
+title: "Access control"
+description: "Choose which apps route through the YumeBox proxy using allowlists, denylists, and per-app package selection."
+---
+
+Access control lets you decide exactly which apps on your device use the proxy and which connect directly to the internet. This works in both **VPN mode** and **Root TUN mode** — it has no effect when using **System proxy** mode.
+
+## How it works
+
+YumeBox maintains a list of selected package names. The [access control mode](/settings/network#access-control-mode) you choose in **Network Settings** determines how that list is interpreted:
+
+- **Allow all** — The list is ignored. Every app routes through the proxy.
+- **Allow selected** — Only apps you have checked route through the proxy. All others connect directly.
+- **Reject selected** — All apps route through the proxy except those you have checked.
+
+Changes to the app list are applied immediately. If the proxy is running, YumeBox restarts it automatically within a short delay.
+
+## Opening access control
+
+Go to **Network Settings → Proxy Options → Manage access control**, or navigate directly from the **Settings** tab.
+
+The screen displays all installed apps. Each entry shows the app's name, package name, and an icon. Tap an entry or its checkbox to toggle it on or off.
+
+<Note>
+  On MIUI devices, YumeBox may request the `GET_INSTALLED_APPS` permission to enumerate installed packages. Grant this permission when prompted to load the full app list.
+</Note>
+
+## Searching and filtering
+
+Use the **search bar** at the top of the screen to filter apps by name or package name. The search is case-insensitive and matches partial strings.
+
+## List settings
+
+Tap the settings icon in the top-right corner to open the list settings panel.
+
+<AccordionGroup>
+  <Accordion title="Show system apps">
+    By default, system apps are hidden from the list. Enable this toggle to include them. System apps are apps installed as part of the Android OS or device firmware.
+  </Accordion>
+  <Accordion title="Selected first">
+    When enabled, apps that are currently checked appear at the top of the list. Useful when you have a large list and want to review your current selection quickly.
+  </Accordion>
+  <Accordion title="Sort mode">
+    Controls the order in which apps appear in the list.
+
+    | Mode | Description |
+    |------|-------------|
+    | **Label** | Alphabetical by app name (default) |
+    | **Package name** | Alphabetical by package name |
+    | **Install time** | Oldest installs first |
+    | **Update time** | Least recently updated first |
+  </Accordion>
+</AccordionGroup>
+
+## Batch operations
+
+The **Batch operation** menu in the list settings panel applies a selection change to all currently visible apps (respecting any active search filter).
+
+| Action | Effect |
+|--------|--------|
+| **Select all** | Adds all visible apps to the selection |
+| **Deselect all** | Removes all visible apps from the selection |
+| **Invert** | Toggles the selection state of every visible app |
+
+## Region quick select
+
+The **Region quick select** menu helps you quickly select apps by their likely geographic origin, based on package name patterns.
+
+| Option | Effect |
+|--------|--------|
+| **China apps** | Selects apps whose package names match known Chinese app publishers (Tencent, Alibaba, Baidu, ByteDance, etc.) |
+| **Overseas apps** | Selects apps in the current list that are not identified as China apps |
+
+<Tip>
+  Use **Region quick select** together with a search filter. For example, search for a specific category of apps, then use **Overseas apps** to select only the foreign ones.
+</Tip>
+
+## Import and export
+
+You can transfer the selected package list to or from the clipboard. This is useful for backing up your configuration or applying the same list to another device.
+
+<Tabs>
+  <Tab title="Export">
+    <Steps>
+      <Step title="Open list settings">
+        Tap the settings icon in the top-right corner of the Access Control screen.
+      </Step>
+      <Step title="Select Export">
+        Tap **Import/Export → Export**. The selected package names are copied to the clipboard, one per line.
+      </Step>
+      <Step title="Paste elsewhere">
+        Paste the clipboard contents into a notes app, file, or message to save or share.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="Import">
+    <Steps>
+      <Step title="Copy the package list">
+        Copy a newline-separated list of package names to the clipboard. Each line should be a valid Android package name (for example, `com.netflix.mediaclient`).
+      </Step>
+      <Step title="Open list settings">
+        Tap the settings icon in the top-right corner of the Access Control screen.
+      </Step>
+      <Step title="Select Import">
+        Tap **Import/Export → Import**. YumeBox reads the clipboard, validates each package name against your installed apps, and adds any matches to the selection.
+      </Step>
+    </Steps>
+
+    <Note>
+      Only packages that are currently installed on the device are added. Unrecognized or invalid package names are silently ignored.
+    </Note>
+  </Tab>
+</Tabs>
+
+## Practical examples
+
+<AccordionGroup>
+  <Accordion title="Bypass banking apps">
+    Many banking apps use certificate pinning or anti-fraud checks that fail when routed through a proxy.
+
+    <Steps>
+      <Step title="Set access control mode to Reject selected">
+        In **Network Settings → Proxy Options**, set **Access control mode** to **Reject selected**.
+      </Step>
+      <Step title="Find and select your banking apps">
+        Open **Manage access control**, search for each banking app by name, and check it.
+      </Step>
+      <Step title="Confirm">
+        The proxy restarts automatically. Banking apps now connect directly while all other apps continue to use the proxy.
+      </Step>
+    </Steps>
+  </Accordion>
+  <Accordion title="Force streaming apps through the proxy">
+    If you want only specific apps (such as a streaming service) to use the proxy while everything else connects directly:
+
+    <Steps>
+      <Step title="Set access control mode to Allow selected">
+        In **Network Settings → Proxy Options**, set **Access control mode** to **Allow selected**.
+      </Step>
+      <Step title="Select the streaming apps">
+        Open **Manage access control** and check the apps you want to proxy.
+      </Step>
+      <Step title="Confirm">
+        Only the selected apps route through the proxy. All other apps bypass it entirely.
+      </Step>
+    </Steps>
+  </Accordion>
+  <Accordion title="Proxy all apps except Chinese apps">
+    If you want to route most traffic through a proxy but keep Chinese apps on the direct connection:
+
+    <Steps>
+      <Step title="Set access control mode to Reject selected">
+        In **Network Settings → Proxy Options**, set **Access control mode** to **Reject selected**.
+      </Step>
+      <Step title="Use region quick select">
+        Open **Manage access control**, open list settings, and tap **Region quick select → China apps**. This selects all detected Chinese apps.
+      </Step>
+      <Step title="Confirm">
+        Chinese apps now bypass the proxy. All other apps are proxied.
+      </Step>
+    </Steps>
+  </Accordion>
+</AccordionGroup>

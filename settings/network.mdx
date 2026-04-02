@@ -1,0 +1,110 @@
+---
+title: "Network"
+description: "Configure proxy mode, TUN options, DNS behavior, and per-request network settings in YumeBox."
+---
+
+Network settings control how YumeBox routes traffic on your device. Changes to most options trigger an automatic proxy restart if the service is already running.
+
+## Proxy mode
+
+YumeBox supports three traffic routing modes. Select the one that fits your setup under **Network Settings → VPN Service → Route traffic via**.
+
+| Mode | How it works | Root required |
+|------|-------------|---------------|
+| **System proxy** | Sets an HTTP/HTTPS proxy in Android's Wi-Fi settings. Only apps that respect the system proxy are affected. | No |
+| **VPN mode** | Creates a VPN interface to intercept all device traffic. Requires VPN permission. | No |
+| **Root TUN mode** | Creates a TUN interface using root access for system-wide routing without the VPN API. | Yes |
+
+<Note>
+  When you switch to **VPN mode** for the first time, Android will prompt you to grant VPN permission. If you deny the request, the mode selection reverts to the previous value.
+</Note>
+
+## VPN mode options
+
+These options appear when **VPN mode** is selected.
+
+<AccordionGroup>
+  <Accordion title="Bypass private network">
+    Routes traffic to local/private IP ranges (such as `192.168.x.x`, `10.x.x.x`, and `172.16–31.x.x`) directly, bypassing the proxy. Enable this to keep local network access — for example, to reach a NAS, router, or local server — while still proxying internet traffic.
+  </Accordion>
+  <Accordion title="DNS hijack">
+    Intercepts DNS queries and redirects them through the proxy's DNS resolver. This prevents DNS leaks and allows rule-based DNS resolution. Disable only if you are managing DNS separately.
+  </Accordion>
+  <Accordion title="Enable IPv6">
+    Enables IPv6 routing through the TUN interface. Disable if your proxy server does not support IPv6 or if you experience connectivity issues on IPv6-only networks.
+  </Accordion>
+  <Accordion title="TUN stack">
+    Selects the network stack implementation used for the TUN interface.
+
+    | Stack | Description |
+    |-------|-------------|
+    | **System** | Uses Android's built-in network stack. Compatible with most devices and configurations. |
+    | **GVisor** | Uses Google's gVisor userspace network stack. More isolated but higher CPU overhead. |
+    | **Mixed** | Uses the system stack for TCP and gVisor for UDP. Balances compatibility and performance. |
+  </Accordion>
+  <Accordion title="Allow bypass">
+    Allows apps to opt out of the VPN tunnel by binding directly to a physical network interface. Enable this if certain apps need to bypass the proxy even when VPN mode is active.
+  </Accordion>
+  <Accordion title="System proxy (alongside VPN)">
+    In addition to the VPN tunnel, also sets the system HTTP/HTTPS proxy. This helps apps that read the system proxy setting instead of routing through the VPN interface.
+  </Accordion>
+</AccordionGroup>
+
+## Root TUN mode options
+
+These options appear when **Root TUN mode** is selected. All common TUN options (bypass private network, DNS hijack, IPv6, TUN stack) also apply.
+
+<AccordionGroup>
+  <Accordion title="Interface name">
+    The name of the TUN network interface created by YumeBox. Defaults to `Yume`. Change this only if another application conflicts with the same interface name.
+  </Accordion>
+  <Accordion title="MTU">
+    Maximum Transmission Unit for the TUN interface in bytes. Leave blank to use the kernel default. Lower values can help with fragmentation issues on certain VPN tunnels.
+  </Accordion>
+  <Accordion title="Auto route">
+    Automatically adds routing rules to direct traffic through the TUN interface. Disable only if you are managing routes manually.
+  </Accordion>
+  <Accordion title="Strict route">
+    Enforces stricter routing rules that prevent traffic from bypassing the TUN interface. Enable for tighter traffic control; disable if strict routing causes connectivity issues with certain apps.
+  </Accordion>
+  <Accordion title="Auto redirect">
+    Automatically redirects TCP traffic to the TUN interface using iptables rules. Useful on rooted devices where transparent proxying is needed for apps that do not honor VPN routing.
+  </Accordion>
+  <Accordion title="DNS mode">
+    Controls how DNS is handled in Root TUN mode.
+
+    | Mode | Description |
+    |------|-------------|
+    | **Redir-Host** | Forwards real DNS queries through the proxy's resolver. Compatible with most setups. |
+    | **Fake-IP** | Returns synthetic IP addresses for DNS responses. Enables rule matching on domain names before a real connection is made. Faster for rule-based routing. |
+
+    When **Fake-IP** is selected, two additional fields appear:
+
+    - **Fake IP range (IPv4)** — The CIDR block used for synthetic IPv4 addresses. Default: `198.18.0.1/16`.
+    - **Fake IP range (IPv6)** — The CIDR block used for synthetic IPv6 addresses. Default: `fc00::/18`.
+  </Accordion>
+</AccordionGroup>
+
+## Proxy options
+
+### Access control mode
+
+Controls which apps are affected by the proxy. This option is available in both **VPN mode** and **Root TUN mode**.
+
+| Mode | Behavior |
+|------|----------|
+| **Allow all** | All apps route through the proxy. No per-app filtering. |
+| **Allow selected** | Only apps in the access control list route through the proxy (allowlist). |
+| **Reject selected** | All apps route through the proxy except those in the access control list (denylist). |
+
+### Manage access control
+
+Opens the [Access Control](/settings/access-control) screen where you can select which apps are included in or excluded from the proxy.
+
+## Custom User-Agent
+
+Found under **App Settings → Network**, this setting overrides the `User-Agent` header sent when YumeBox downloads subscription profiles.
+
+The default value is `ClashMetaForAndroid`. Set a custom value if your subscription provider requires a specific client identifier, or if you want to hide the default string.
+
+Tap the **Custom User-Agent** row to open a text editor. Clear the field and confirm to reset to the default.

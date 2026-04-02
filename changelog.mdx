@@ -1,0 +1,239 @@
+---
+title: "Changelog"
+description: "Version history for YumeBox, including new features, improvements, and bug fixes for each release."
+---
+
+This page summarizes key changes across YumeBox releases. For full release notes, APK downloads, and tagged assets, visit the GitHub Releases page.
+
+<Card title="GitHub Releases" icon="download" href="https://github.com/YumeLira/YumeBox/releases">
+  Download APKs and view complete release notes for every version
+</Card>
+
+---
+
+<Update label="2026-03-29" description="v0.5.0" tags={["Features", "Improvements", "Fixes"]}>
+  ## v0.5.0
+
+  The largest release to date, introducing a fully redesigned override system, Root Tun support, a new connections page, a config editor with syntax checking, and extensive UI improvements.
+
+  ### Override system
+  - **New override system** with multi-config switching, visual overlay editing, preset routing templates, and quick add/edit for routing rules
+  - **Suffix modifiers** (`start`, `end`, `merge`, `force`) for fully custom override behavior — see the [override documentation](/override/index)
+  - Override configs now parsed using a Rust-based parser for runtime config generation
+  - New **config preview** and **config editor** with syntax checking and partial autocompletion
+
+  ### New features
+  - **Root Tun mode** — transparent proxying without the Android VPN service (requires root)
+  - **Connections page** — real-time list of active connections
+  - **Single-node speed test** — test individual proxy nodes directly
+  - **GeoX file download** — download GeoIP/GeoSite files from within the app
+  - **Subscription URL editing** — modify a profile's source URL after import
+  - **Link preview page** — preview subscription links before importing
+  - Node tag support expanded; node list now shows animated sort transitions
+
+  ### Improvements
+  - Default theme changed to deep green
+  - Improved onboarding flow
+  - Better Toast notifications
+  - Topbar blur effect optimized
+  - Page navigation animations improved
+  - Persistent node selection strategy optimized
+  - Navigation bar hide logic refined
+  - Dark mode color sampling improved
+  - Proxy group icon size adjusted
+
+  ### Fixes
+  - Fixed dialogs that could not be dismissed in certain scenarios
+  - Fixed unexpected padding on the node page
+  - Fixed traffic mode error in routing system
+  - Fixed traffic statistics page unavailable state
+  - Fixed icon rendering issues on some devices
+  - Fixed occasional hang when importing a profile
+
+  [Download v0.5.0](https://github.com/YumeLira/YumeBox/releases/tag/v0.5.0)
+</Update>
+
+<Update label="2026-02-27" description="v0.4.0" tags={["Improvements"]}>
+  ## v0.4.0
+
+  A stability and optimization release focused on visual polish and a significantly reduced APK size.
+
+  - Global color sampling improvements
+  - Partial page restructuring
+  - Functional detail refinements
+  - Substantially reduced app package size
+
+  [Download v0.4.0](https://github.com/YumeLira/YumeBox/releases/tag/v0.4.0)
+</Update>
+
+<Update label="2026-02-22" description="v0.3.10" tags={["Features", "Improvements", "Fixes"]}>
+  ## v0.3.10
+
+  - Cloud-based update push notifications
+  - Manual update check from the About page
+  - Pull-to-test nodes on the proxy page
+  - Automatic package name selection in access control
+  - Navigation bar blur effect
+  - Option to hide the background app card
+  - Navigation bar color sampling improvements
+  - External panel opening behavior improved
+  - External controller no longer requires a separate override
+  - Popup gesture-to-dismiss improved
+  - Node test sorting improved
+  - Magnet switch behavior improved
+  - Popup close animation improved
+  - Fixed toast text errors
+
+  [Download v0.3.10](https://github.com/YumeLira/YumeBox/releases/tag/v0.3.10)
+</Update>
+
+<Update label="2026-02-19" description="v0.3.8 – v0.3.9" tags={["Features", "Improvements"]}>
+  ## v0.3.8 – v0.3.9
+
+  - Custom theme color picker
+  - Dark mode color adjustments
+
+  [Download v0.3.9](https://github.com/YumeLira/YumeBox/releases/tag/v0.3.9)
+</Update>
+
+<Update label="2026-02-11" description="v0.3.7" tags={["Features", "Improvements", "Fixes"]}>
+  ## v0.3.7
+
+  - Fixed startup blocking issue (probability-based hang on launch)
+  - Fixed runtime state deadlock
+  - Quick node selection popup from the notification bar
+  - New node selection method on the proxy page
+  - Configurable node popup height
+  - Topbar blur effect added
+  - Improved node sync and selected node restoration
+  - Performance improvements to several components
+  - Application stability improvements
+  - Upstream mihomo kernel update
+
+  [Download v0.3.7](https://github.com/YumeLira/YumeBox/releases/tag/v0.3.7)
+</Update>
+
+<Update label="2026-01-22" description="v0.3.6" tags={["Features", "Improvements", "Fixes"]}>
+  ## v0.3.6
+
+  - Improved component performance
+  - Better app stability and fault tolerance
+  - **App initialization onboarding flow** added
+  - Node region flags extracted and standardized as circular flag icons
+  - Tap-to-test latency on proxy groups
+  - Proxy groups now support custom `icon` display
+  - Fixed multilingual text errors
+  - Smoother page transition animations
+
+  <Warning>
+    Flag extraction from node names is enabled by default and cannot be disabled in this version.
+  </Warning>
+
+  [Download v0.3.6](https://github.com/YumeLira/YumeBox/releases/tag/v0.3.6)
+</Update>
+
+<Update label="2026-01-21" description="v0.3.5" tags={["Improvements", "Fixes"]}>
+  ## v0.3.5
+
+  - Improved component performance and app stability
+  - Refactored node page selection and switching
+  - Removed the node Tab layout
+  - Start proxy button animation and interaction feedback improved
+  - Miscellaneous detail fixes and optimizations
+
+  [Download v0.3.5](https://github.com/YumeLira/YumeBox/releases/tag/v0.3.5)
+</Update>
+
+<Update label="2026-01-02" description="v0.3.4" tags={["Features", "Improvements"]}>
+  ## v0.3.4
+
+  - Open external links from the profiles page
+  - Open provider websites within the app to quickly import configs
+  - **Profile sort** — long-press a profile card to drag and reorder
+  - Export and share profiles via file or shareable link
+  - Icon improvements
+  - Multilingual refinements
+  - Upstream mihomo kernel update
+
+  [Download v0.3.4](https://github.com/YumeLira/YumeBox/releases/tag/v0.3.4)
+</Update>
+
+<Update label="2025-12-24" description="v0.3.2" tags={["Features", "Improvements", "Fixes"]}>
+  ## v0.3.2
+
+  - Start button interaction improved
+  - Import error Toast message improved
+  - Button color sampling refinements
+  - Connection speed optimized
+  - Window animation improvements
+  - Navigation bar hide logic improved
+  - **Custom User-Agent** support (defaults to `ClashMetaForAndroid`)
+  - Mihomo kernel update (includes Smart build)
+
+  [Download v0.3.2](https://github.com/YumeLira/YumeBox/releases/tag/v0.3.2)
+</Update>
+
+<Update label="2025-12-02" description="v0.3.0" tags={["Breaking", "Features", "Improvements"]}>
+  ## v0.3.0
+
+  <Warning>
+    The app package name changed in this version. Existing data is **not** migrated automatically. Uninstall the previous version before installing v0.3.0.
+  </Warning>
+
+  - Improved node list tab scrolling performance
+  - Faster proxy startup time
+  - Subscription name auto-fetched on URL import
+  - Fixed quick settings tile long-press navigation
+  - **App access control list** — per-app proxy rules, with clipboard import/export support
+  - External resource management now includes **Run** and **Manual upload** actions
+  - Reduced APK size
+
+  [Download v0.3.0](https://github.com/YumeLira/YumeBox/releases/tag/v0.3.0)
+</Update>
+
+<Update label="2025-11-30" description="v0.2.0" tags={["Features", "Fixes"]}>
+  ## v0.2.0
+
+  - **Multi-language support** added
+  - Traffic statistics page
+  - One-tap subscription update button
+  - Scheme-based one-tap subscription import (`yumebox://` / `clash://`)
+  - Automatic clipboard import for subscription URLs
+  - **QR code scanning** to add subscriptions
+  - Subscription name is now optional on import
+  - SubStore auto-start and auto-close behavior improved
+  - Fixed long subscription URLs failing to import
+  - Fixed global direct mode when no rule matched
+  - Fixed web panel node selection not persisting
+  - Fixed notification service profile name not updating on reload
+  - Web panel moved to top-left of the proxy page
+  - More detailed and flexible node sorting options
+  - Various layout and color fixes
+
+  [Download v0.2.0](https://github.com/YumeLira/YumeBox/releases/tag/v0.2.0)
+</Update>
+
+<Update label="2025-11-27" description="v0.1.0" tags={["Milestone"]}>
+  ## v0.1.0 — first public release
+
+  The initial release of YumeBox as an independent project. The app was fully restructured from its earlier form, moving beyond UI-only changes into a complete architectural rewrite.
+
+  <Note>
+    v0.1.0 is a beta release. Not all features are guaranteed to be stable.
+  </Note>
+
+  ### Core features at launch
+  - Proxy service based on the mihomo kernel
+  - Support for Shadowsocks, V2Ray, Trojan, and other protocols
+  - Flexible rule-based routing system
+  - Configuration import via URL
+  - External controller API
+  - Detailed connection logs
+  - Node latency testing
+
+  ### System support
+  - Android 7.0 and above
+  - Architectures: `armeabi-v7a`, `arm64-v8a`, `x86`, `x86_64`
+
+  [Download v0.1.0](https://github.com/YumeLira/YumeBox/releases/tag/v0.1.0)
+</Update>

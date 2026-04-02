@@ -1,0 +1,101 @@
+---
+title: "Appearance"
+description: "Customize YumeBox's theme, colors, navigation bar behavior, UI scale, and privacy display options."
+---
+
+Configure how YumeBox looks and behaves on your device. Changes take effect immediately without restarting the app.
+
+## Behavior
+
+<AccordionGroup>
+  <Accordion title="Auto-restart proxy on launch">
+    When enabled, YumeBox automatically restarts the proxy service each time the app opens. This is useful if you always want the proxy running without tapping **Start** manually.
+  </Accordion>
+  <Accordion title="Auto-update profile on start">
+    When enabled, YumeBox fetches the latest version of your active subscription profile every time the proxy starts. Requires an active internet connection at launch.
+  </Accordion>
+</AccordionGroup>
+
+## Interface
+
+### Theme mode
+
+Choose how YumeBox determines its color scheme.
+
+| Option | Behavior |
+|--------|----------|
+| **System** | Follows Android's system-wide dark/light mode setting |
+| **Light** | Always uses the light theme |
+| **Dark** | Always uses the dark theme |
+
+Go to **App Settings → Interface → Theme mode** to change this setting.
+
+### Theme seed color
+
+YumeBox uses a seed color to generate the full Material You color palette. Tap the color picker to choose any color. The UI derives accent colors, surface tones, and button colors from this seed.
+
+<Tip>
+  The default seed color is a teal-green tone (`#138A74`). You can reset to the default at any time from the color picker.
+</Tip>
+
+### Navigation bar
+
+<AccordionGroup>
+  <Accordion title="Auto-hide navigation bar">
+    When enabled, the bottom navigation bar hides automatically as you scroll down through a page and reappears when you scroll up. This gives more vertical space on smaller screens.
+  </Accordion>
+  <Accordion title="Top bar blur effect">
+    Applies a blur (frosted glass) effect to the top app bar. Disable this if you experience visual artifacts or performance issues on older devices.
+  </Accordion>
+  <Accordion title="Bottom bar liquid glass effect">
+    Applies a liquid glass visual effect to the bottom navigation bar.
+
+    <Warning>
+      This effect is experimental. It may cause visual glitches or reduced performance on some devices.
+    </Warning>
+  </Accordion>
+</AccordionGroup>
+
+### Page scale
+
+Adjusts the overall UI scale of the app. The range is **80%** to **120%**.
+
+<Steps>
+  <Step title="Open the page scale setting">
+    Go to **App Settings → Interface → Page scale**.
+  </Step>
+  <Step title="Adjust using the slider or text field">
+    Drag the slider to set a scale value, or tap the row to open a dialog where you can type an exact percentage. Values outside the 80–120 range are clamped automatically.
+  </Step>
+  <Step title="Apply">
+    Tap **Apply** to confirm. The layout rescales immediately.
+  </Step>
+</Steps>
+
+## Privacy
+
+<AccordionGroup>
+  <Accordion title="Hide app icon from launcher">
+    Removes the YumeBox icon from the app drawer and home screen. The app remains installed and functional — you can still open it from Settings → Apps or by using another launcher shortcut.
+
+    <Warning>
+      Hiding the icon makes re-launching the app difficult. Before enabling this, ensure you have a way to access YumeBox again (for example, via a notification shortcut or another app launcher).
+
+      A confirmation dialog is shown before the icon is hidden. You cannot undo this from the launcher — you must re-enable the icon from within the app itself (accessible through Android's App Settings).
+    </Warning>
+  </Accordion>
+  <Accordion title="Hide from recents">
+    Excludes YumeBox from the Android recent apps screen. The app still runs normally in the background; it simply does not appear in the task switcher.
+  </Accordion>
+</AccordionGroup>
+
+## Service
+
+<AccordionGroup>
+  <Accordion title="Traffic notification">
+    Shows a persistent notification with real-time upload and download speeds while the proxy is running. Disable this to reduce notification clutter, though the service will continue running silently.
+  </Accordion>
+  <Accordion title="Single node speed test">
+    When enabled, the speed test feature tests one proxy node at a time sequentially rather than running all tests concurrently. Enable this if simultaneous tests cause network congestion or inaccurate results on your connection.
+  </Accordion>
+</AccordionGroup>

@@ -1,0 +1,351 @@
+---
+title: "Override system"
+description: "Customize your proxy configuration non-destructively. Your overrides persist through subscription updates."
+---
+
+The override system lets you apply custom settings on top of your subscription's proxy configuration without modifying the original file. When your subscription updates and the base config is replaced, your overrides are automatically re-applied on top of it.
+
+<Tip>
+For most use cases, use the in-app visual editor to manage overrides without writing JSON manually.
+</Tip>
+
+## How it works
+
+Override configs are written in **JSON format**. The field names correspond directly to mihomo config fields. When YumeBox applies your profile, it merges your override JSON on top of the subscription config using the rules described below.
+
+You control the merge behavior using **modifiers** — suffixes appended to a field name that tell the system how to combine the override value with the existing value.
+
+## Modifier reference
+
+| Modifier | Syntax | Applies to | Behavior |
+|----------|--------|------------|----------|
+| (none) | `"key": value` | Any | Direct replacement for simple values (strings, numbers, booleans); recursive merge for objects |
+| `-start` | `"key-start": [...]` | Arrays | Prepend items to the front of the existing array |
+| `-end` | `"key-end": [...]` | Arrays | Append items to the end of the existing array |
+| `-merge` | `"key-merge": {...}` | Maps | Merge key-value pairs into the existing map, adding new keys and overwriting existing ones |
+| `-force` | `"key-force": {...}` | Objects | Replace the entire object; any child fields not listed in the override will be lost |
+
+## Configuration examples
+
+### Simple value override
+
+Use a bare field name to replace a scalar value directly.
+
+<Tabs>
+  <Tab title="Override">
+    ```json
+    {
+      "mode": "direct",
+      "mixed-port": 7891
+    }
+    ```
+  </Tab>
+  <Tab title="Result">
+    ```yaml
+    mode: direct
+    mixed-port: 7891
+    # all other fields from the subscription are unchanged
+    ```
+  </Tab>
+</Tabs>
+
+### Nested object merge
+
+When you set a nested object without a modifier, only the fields you specify are changed. All other child fields in that object are preserved.
+
+<Tabs>
+  <Tab title="Original">
+    ```yaml
+    dns:
+      enable: true
+      listen: 0.0.0.0:53
+      nameserver:
+        - 223.5.5.5
+    ```
+  </Tab>
+  <Tab title="Override">
+    ```json
+    {
+      "dns": {
+        "enable": false
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="Result">
+    ```yaml
+    dns:
+      enable: false
+      listen: 0.0.0.0:53
+      nameserver:
+        - 223.5.5.5
+    ```
+  </Tab>
+</Tabs>
+
+### Array prepend with `-start`
+
+Use `-start` to insert items at the beginning of an existing array. This is useful for rules that should take priority over everything in the subscription.
+
+<Tabs>
+  <Tab title="Original">
+    ```yaml
+    rules:
+      - GEOIP,CN,DIRECT
+      - MATCH,home
+    ```
+  </Tab>
+  <Tab title="Override">
+    ```json
+    {
+      "rules-start": [
+        "IP-CIDR,192.168.0.0/16,DIRECT",
+        "DOMAIN-SUFFIX,local,DIRECT"
+      ]
+    }
+    ```
+  </Tab>
+  <Tab title="Result">
+    ```yaml
+    rules:
+      - IP-CIDR,192.168.0.0/16,DIRECT
+      - DOMAIN-SUFFIX,local,DIRECT
+      - GEOIP,CN,DIRECT
+      - MATCH,home
+    ```
+  </Tab>
+</Tabs>
+
+### Array append with `-end`
+
+Use `-end` to add items to the end of an array. Use this alongside `-start` to bracket existing rules.
+
+<Tabs>
+  <Tab title="Original">
+    ```yaml
+    rules:
+      - GEOIP,CN,DIRECT
+      - MATCH,home
+    proxies:
+      - name: ss
+        type: ss
+        server: 127.0.0.1
+        port: 443
+        password: mihomo
+    ```
+  </Tab>
+  <Tab title="Override">
+    ```json
+    {
+      "rules-end": [
+        "DOMAIN-SUFFIX,example.com,Proxy"
+      ],
+      "proxies-end": [
+        {
+          "name": "vmess",
+          "type": "vmess",
+          "server": "example.com",
+          "port": 443,
+          "uuid": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+        }
+      ]
+    }
+    ```
+  </Tab>
+  <Tab title="Result">
+    ```yaml
+    proxies:
+      - name: ss
+        type: ss
+        server: 127.0.0.1
+        port: 443
+        password: mihomo
+      - name: vmess
+        type: vmess
+        server: example.com
+        port: 443
+        uuid: xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+
+    rules:
+      - GEOIP,CN,DIRECT
+      - MATCH,home
+      - DOMAIN-SUFFIX,example.com,Proxy
+    ```
+  </Tab>
+</Tabs>
+
+### Map merge with `-merge`
+
+Use `-merge` to add or update entries in a map-type field without replacing the entire map.
+
+<Tabs>
+  <Tab title="Original">
+    ```yaml
+    hosts:
+      localhost: 127.0.0.1
+    ```
+  </Tab>
+  <Tab title="Override">
+    ```json
+    {
+      "hosts-merge": {
+        "router.local": "192.168.1.1",
+        "nas.local": "192.168.1.100"
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="Result">
+    ```yaml
+    hosts:
+      localhost: 127.0.0.1
+      router.local: 192.168.1.1
+      nas.local: 192.168.1.100
+    ```
+  </Tab>
+</Tabs>
+
+### Force override with `-force`
+
+Use `-force` to completely replace an object, discarding all child fields that are not explicitly included in the override.
+
+<Tabs>
+  <Tab title="Original">
+    ```yaml
+    dns:
+      enable: true
+      listen: 0.0.0.0:53
+      nameserver:
+        - 223.5.5.5
+    ```
+  </Tab>
+  <Tab title="Override">
+    ```json
+    {
+      "dns-force": {
+        "enable": false
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="Result">
+    ```yaml
+    dns:
+      enable: false
+      # listen and nameserver are gone
+    ```
+  </Tab>
+</Tabs>
+
+<Tip>
+If you need to change multiple child fields of an object, prefer listing them all without <code>-force</code> rather than using force-replace. That way fields you didn't explicitly set are still preserved from the subscription.
+</Tip>
+
+## Complete working example
+
+The following override config demonstrates several modifiers together. It changes the proxy port, updates the DNS nameserver list, adds a proxy node, and inserts high-priority rules at the front.
+
+<Tabs>
+  <Tab title="Original config">
+    ```yaml
+    mixed-port: 7890
+
+    dns:
+      enable: true
+      nameserver:
+        - https://dns.alidns.com/dns-query
+
+    proxies:
+      - name: ss
+        type: ss
+        server: 127.0.0.1
+        port: 443
+        password: mihomo
+
+    rules:
+      - GEOIP,CN,DIRECT
+      - MATCH,home
+    ```
+  </Tab>
+  <Tab title="Override config">
+    ```json
+    {
+      "mixed-port": 7891,
+      "dns": {
+        "nameserver": ["https://doh.pub/dns-query"]
+      },
+      "proxies-end": [
+        {
+          "name": "vmess",
+          "type": "vmess",
+          "server": "example.com",
+          "port": 443,
+          "uuid": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+        }
+      ],
+      "rules-start": [
+        "DOMAIN-SUFFIX,local,DIRECT"
+      ],
+      "rules-end": [
+        "DOMAIN-SUFFIX,example.com,Proxy"
+      ]
+    }
+    ```
+  </Tab>
+  <Tab title="Final config">
+    ```yaml
+    mixed-port: 7891
+
+    dns:
+      enable: true
+      nameserver:
+        - https://dns.alidns.com/dns-query
+        - https://doh.pub/dns-query
+
+    proxies:
+      - name: ss
+        type: ss
+        server: 127.0.0.1
+        port: 443
+        password: mihomo
+      - name: vmess
+        type: vmess
+        server: example.com
+        port: 443
+        uuid: xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+
+    rules:
+      - DOMAIN-SUFFIX,local,DIRECT
+      - GEOIP,CN,DIRECT
+      - MATCH,home
+      - DOMAIN-SUFFIX,example.com,Proxy
+    ```
+  </Tab>
+</Tabs>
+
+## Important warnings
+
+<Warning>
+**Field paths must match the mihomo config exactly.** Use `dns` not `dns-config`, `mixed-port` not `mixedPort`. See the [field reference](/override/fields) for the correct name of every supported field.
+</Warning>
+
+<Warning>
+**`-start` and `-end` values must be arrays.** Even if you are adding a single item, wrap it in `[...]`.
+</Warning>
+
+<Warning>
+**`-force` discards unlisted child fields.** Any field in the original object that you do not include in the `-force` value will be removed from the final config.
+</Warning>
+
+## Quick field reference
+
+| Category | Fields |
+|----------|--------|
+| Global | `mode`, `log-level`, `ipv6`, `allow-lan` |
+| DNS | `dns.enable`, `dns.nameserver`, `dns.fake-ip-filter` |
+| Inbound | `port`, `socks-port`, `mixed-port` |
+| TUN | `tun.enable`, `tun.stack`, `tun.mtu` |
+| Rules | `rules`, `proxies`, `proxy-groups` |
+| Other | `hosts`, `sniffer`, `geox-url` |
+
+For the complete list of every supported field and its modifier options, see the [field reference](/override/fields).

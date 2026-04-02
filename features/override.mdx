@@ -1,0 +1,129 @@
+---
+title: Overrides
+description: Non-destructive configuration customization that survives subscription updates.
+---
+
+## What overrides do
+
+An override is a reusable set of modifications that YumeBox merges on top of a profile's configuration at runtime, before passing it to the mihomo kernel. The profile's source file is never touched.
+
+This separation solves a practical problem: subscription providers update their configurations regularly, and those updates would wipe any direct edits you made to the YAML. With overrides, your customizations live in a separate file. When a subscription is re-downloaded, your overrides are reapplied automatically.
+
+<CardGroup cols={2}>
+  <Card title="Non-destructive" icon="shield-check">
+    Your subscription file stays untouched. Overrides are applied in memory when the proxy starts.
+  </Card>
+  <Card title="Survives updates" icon="arrow-rotate-right">
+    Re-downloading a subscription does not erase override settings. They are stored independently.
+  </Card>
+  <Card title="Reusable" icon="copy">
+    One override config can be bound to multiple profiles. Update it once, all bound profiles pick up the change.
+  </Card>
+  <Card title="Visual editor" icon="pencil">
+    Most common modifications can be made through the built-in visual editor without writing YAML.
+  </Card>
+</CardGroup>
+
+## Why use overrides instead of editing directly
+
+Editing the profile YAML directly works, but it has drawbacks:
+
+- Any **subscription update** overwrites your changes
+- You need to re-apply the same edits every time you refresh the feed
+- You cannot share the same customization across multiple profiles
+
+Overrides address all three issues. They are the recommended approach for anything you want to persist long-term.
+
+<Tip>
+Use the profile's built-in config editor for one-off inspection or temporary changes. Use overrides for anything you want to keep across updates.
+</Tip>
+
+## The visual editor
+
+For most users, the visual editor is the only tool needed. It provides form-based interfaces for the most common override operations:
+
+- Add or replace DNS nameservers
+- Change the proxy mode (`rule`, `global`, `direct`)
+- Add rules to the rule list
+- Add proxy servers
+- Add or modify proxy groups
+- Configure TUN settings
+
+Access the visual editor from the profile card: tap **Edit → Edit settings**, then select the override config you want to modify. The editor shows each section of the `ConfigurationOverride` as a structured form with validation.
+
+<Note>
+System presets (provided by YumeBox) appear in the override list but cannot be modified. You can use them as-is or duplicate them as a starting point for a custom override.
+</Note>
+
+## The modifier system
+
+Under the hood, each field in an override config is applied using a suffix modifier that controls how the value interacts with the base configuration. The four modifiers are:
+
+| Modifier | Behavior |
+|----------|----------|
+| `start` | Prepend the override value before the existing list |
+| `end` | Append the override value after the existing list |
+| `merge` | Deep-merge the override object into the existing object |
+| `force` | Replace the existing value entirely |
+
+For example, appending a DNS server without removing the provider's existing servers uses `end`; replacing the proxy mode entirely uses `force`.
+
+The visual editor selects the appropriate modifier automatically based on the field type. If you need fine-grained control, you can edit the raw JSON representation of the override config from the text editor tab in the edit screen.
+
+For a complete reference of all available fields and modifier behavior, see the full override documentation:
+
+<Card title="Override reference" icon="book" href="/override/index">
+  Detailed reference for every override field, modifier syntax, rule types, proxy group configuration, and advanced use cases.
+</Card>
+
+## Common use cases
+
+<AccordionGroup>
+  <Accordion title="Add a custom DNS server">
+    Use the DNS section in the visual editor. Choose **Append** (`end` modifier) to add your server after the subscription's default servers, preserving the provider's configuration while adding your own fallback.
+
+    ```yaml
+    dns:
+      nameserver:
+        - 1.1.1.1
+        - 8.8.8.8
+    ```
+  </Accordion>
+  <Accordion title="Force global proxy mode">
+    Use the General section in the visual editor and set `mode` to `global` with the `force` modifier. This overrides whatever mode the subscription specifies.
+
+    ```yaml
+    mode: global
+    ```
+  </Accordion>
+  <Accordion title="Add a custom routing rule">
+    Use the Rules section in the visual editor to prepend a rule at the top of the rule list. Rules are evaluated top-to-bottom, so prepending ensures your rule takes precedence over the subscription's rules.
+
+    ```yaml
+    rules:
+      - DOMAIN-SUFFIX,example.com,DIRECT
+    ```
+  </Accordion>
+  <Accordion title="Add a proxy server">
+    Use the Proxies section to append a server definition. You can then reference it in a proxy group or rule.
+  </Accordion>
+</AccordionGroup>
+
+## Binding overrides to profiles
+
+Overrides are opt-in per profile. To bind an override to a profile:
+
+<Steps>
+  <Step title="Open the profile settings">
+    Tap **Edit → Edit settings** on the profile card in the Profiles page.
+  </Step>
+  <Step title="Enable the system preset">
+    Toggle **Enable system preset** if you want the built-in YumeBox defaults applied.
+  </Step>
+  <Step title="Select user overrides">
+    Check one or more of your user override configs. They are applied in the order listed.
+  </Step>
+  <Step title="Save">
+    Tap Save. If the proxy is currently running with this profile, the overrides are reapplied immediately without restarting.
+  </Step>
+</Steps>

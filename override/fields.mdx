@@ -1,0 +1,202 @@
+---
+title: "Override field reference"
+description: "Every field supported by the override system, with modifier options and descriptions."
+---
+
+All fields listed here can be used in your override JSON. Field names match the corresponding mihomo configuration keys exactly.
+
+For an explanation of how overrides work and modifier syntax, see the [override system guide](/override/index).
+
+## Modifier legend
+
+| Modifier | Syntax | Applies to | Behavior |
+|----------|--------|------------|----------|
+| (none) | `"key": value` | Any | Direct replacement for scalars; recursive merge for objects |
+| `-start` | `"key-start": [...]` | Arrays (List) | Prepend items to the front of the array |
+| `-end` | `"key-end": [...]` | Arrays (List) | Append items to the end of the array |
+| `-merge` | `"key-merge": {...}` | Maps | Merge key-value pairs into the existing map |
+| `-force` | `"key-force": {...}` | Objects | Replace the entire object; unlisted child fields are lost |
+
+## Format
+
+Override configs use **JSON format**. The field names in the tables below are used as JSON keys:
+
+```json
+{
+  "mode": "rule",
+  "mixed-port": 7890,
+  "dns": {
+    "enable": true,
+    "nameserver": ["8.8.8.8"]
+  },
+  "rules-start": ["DOMAIN-SUFFIX,local,DIRECT"],
+  "hosts-merge": {
+    "test.local": "192.168.1.1"
+  }
+}
+```
+
+---
+
+## Global config
+
+| Field | Modifier | Description |
+|-------|----------|-------------|
+| `mode` | (none) | Routing mode: `rule`, `global`, or `direct` |
+| `log-level` | (none) | Log verbosity: `silent`, `error`, `warning`, `info`, or `debug` |
+| `ipv6` | (none) | Enable IPv6 support |
+| `allow-lan` | (none) | Allow connections from devices on the local network |
+| `bind-address` | (none) | Address to bind when `allow-lan` is enabled |
+| `external-controller` | (none) | Listening address for the external API controller |
+| `external-controller-tls` | (none) | TLS listening address for the external API controller |
+| `external-doh-server` | (none) | Listening address for the built-in DoH server |
+| `secret` | (none) | API access secret token |
+| `authentication` | `-start` `-end` | HTTP/SOCKS authentication user list |
+| `skip-auth-prefixes` | `-start` `-end` | IP prefixes that bypass authentication |
+| `lan-allowed-ips` | `-start` `-end` | IP ranges allowed to access the proxy over LAN |
+| `lan-disallowed-ips` | `-start` `-end` | IP ranges blocked from accessing the proxy over LAN |
+| `external-controller-cors` | `-force` | CORS configuration for the external controller |
+| `geox-url` | (none) | Download URLs for GeoIP/GeoSite databases |
+| `geox-url` | `-force` | Force-replace the entire GeoX URL map |
+
+---
+
+## DNS config
+
+The `dns` block is a nested object. Using it without a modifier performs a recursive merge — only the fields you specify are changed. Use `dns-force` to replace the entire DNS block.
+
+| Field | Modifier | Description |
+|-------|----------|-------------|
+| `dns.enable` | (none) | Enable the built-in DNS resolver |
+| `dns.listen` | (none) | DNS listening address (e.g. `0.0.0.0:53`) |
+| `dns.ipv6` | (none) | Enable IPv6 DNS resolution |
+| `dns.use-hosts` | (none) | Apply the `hosts` map to DNS responses |
+| `dns.use-system-hosts` | (none) | Apply the system hosts file to DNS responses |
+| `dns.respect-rules` | (none) | Route DNS queries through the proxy rule engine |
+| `dns.enhanced-mode` | (none) | DNS mode: `fake-ip`, `redir-host`, or `normal` |
+| `dns.fake-ip-range` | (none) | IPv4 CIDR range used for Fake-IP addresses |
+| `dns.fake-ip-range6` | (none) | IPv6 CIDR range used for Fake-IP addresses |
+| `dns.fake-ip-filter-mode` | (none) | Fake-IP filter mode: `blacklist`, `whitelist`, or `rule` |
+| `dns.fake-ip-ttl` | (none) | TTL for Fake-IP DNS records |
+| `dns.ipv6-timeout` | (none) | Timeout in milliseconds before falling back from IPv6 |
+| `dns.cache-algorithm` | (none) | DNS cache eviction algorithm |
+| `dns.cache-max-size` | (none) | Maximum number of entries in the DNS cache |
+| `dns.prefer-h3` | (none) | Prefer HTTP/3 for DoH queries |
+| `dns.direct-nameserver-follow-policy` | (none) | Apply nameserver policy to direct connections |
+| `dns.nameserver` | `-start` `-end` | Primary DNS server list |
+| `dns.fallback` | `-start` `-end` | Fallback DNS server list |
+| `dns.default-nameserver` | `-start` `-end` | Default DNS servers used for bootstrapping |
+| `dns.fake-ip-filter` | `-start` `-end` | Domain patterns excluded from or included in Fake-IP |
+| `dns.proxy-server-nameserver` | `-start` `-end` | DNS servers used to resolve proxy server hostnames |
+| `dns.direct-nameserver` | `-start` `-end` | DNS servers used for direct (non-proxied) connections |
+| `dns.nameserver-policy` | `-merge` | Per-domain DNS server policy map |
+| `dns.proxy-server-nameserver-policy` | `-merge` | Per-domain DNS policy for proxy server resolution |
+| `dns.fallback-filter` | (none) | Fallback filter config (recursive merge) |
+| `dns.fallback-filter` | `-force` | Fallback filter config (force replace entire block) |
+| `dns` | `-force` | Force-replace the entire DNS configuration block |
+
+### dns.fallback-filter sub-fields
+
+| Field | Modifier | Description |
+|-------|----------|-------------|
+| `dns.fallback-filter.geoip` | (none) | Enable GeoIP-based fallback triggering |
+| `dns.fallback-filter.geoip-code` | (none) | Country code that triggers fallback DNS (e.g. `CN`) |
+| `dns.fallback-filter.ipcidr` | `-start` `-end` | IP CIDR ranges that trigger fallback DNS |
+| `dns.fallback-filter.geosite` | `-start` `-end` | GeoSite categories that trigger fallback DNS |
+| `dns.fallback-filter.domain` | `-start` `-end` | Domain patterns that trigger fallback DNS |
+
+---
+
+## Sniffer (domain sniffing)
+
+The `sniffer` block is a nested object. Writing fields directly performs a recursive merge. Use `sniffer-force` to replace the entire block.
+
+| Field | Modifier | Description |
+|-------|----------|-------------|
+| `sniffer.enable` | (none) | Enable domain sniffing |
+| `sniffer.force-dns-mapping` | (none) | Force DNS mapping for sniffed connections |
+| `sniffer.parse-pure-ip` | (none) | Attempt to sniff connections to bare IP addresses |
+| `sniffer.override-destination` | (none) | Override the connection destination with the sniffed domain |
+| `sniffer.force-domain` | `-start` `-end` | Domains that are always sniffed regardless of other settings |
+| `sniffer.skip-domain` | `-start` `-end` | Domains excluded from sniffing |
+| `sniffer.skip-src-address` | `-start` `-end` | Source address ranges excluded from sniffing |
+| `sniffer.skip-dst-address` | `-start` `-end` | Destination address ranges excluded from sniffing |
+| `sniffer.sniff.HTTP.ports` | `-start` `-end` | Port list for HTTP protocol sniffing |
+| `sniffer.sniff.TLS.ports` | `-start` `-end` | Port list for TLS protocol sniffing |
+| `sniffer.sniff.QUIC.ports` | `-start` `-end` | Port list for QUIC protocol sniffing |
+| `sniffer` | `-force` | Force-replace the entire sniffer configuration block |
+
+---
+
+## Inbound config
+
+| Field | Modifier | Description |
+|-------|----------|-------------|
+| `port` | (none) | HTTP proxy listen port |
+| `socks-port` | (none) | SOCKS5 proxy listen port |
+| `mixed-port` | (none) | Combined HTTP+SOCKS5 proxy listen port |
+| `redir-port` | (none) | Transparent redirect proxy listen port (Redir mode) |
+| `tproxy-port` | (none) | TProxy listen port (Linux only) |
+| `authentication` | `-start` `-end` | Proxy authentication user list |
+| `skip-auth-prefixes` | `-start` `-end` | IP prefixes that bypass proxy authentication |
+| `lan-allowed-ips` | `-start` `-end` | IP ranges permitted to connect over LAN |
+| `lan-disallowed-ips` | `-start` `-end` | IP ranges blocked from connecting over LAN |
+
+---
+
+## TUN config
+
+The `tun` block is a nested object. Writing fields directly performs a recursive merge.
+
+| Field | Modifier | Description |
+|-------|----------|-------------|
+| `tun.enable` | (none) | Enable TUN mode |
+| `tun.stack` | (none) | Network stack implementation: `system`, `gvisor`, or `mixed` |
+| `tun.auto-route` | (none) | Automatically add routes to direct all traffic through TUN |
+| `tun.auto-detect-interface` | (none) | Automatically detect the outbound network interface |
+| `tun.auto-redirect` | (none) | Automatically redirect TCP connections into TUN |
+| `tun.mtu` | (none) | Maximum transmission unit size (default: 1500) |
+| `tun.gso` | (none) | Enable generic segmentation offload (GSO) |
+| `tun.gso-max-size` | (none) | Maximum GSO segment size |
+| `tun.strict-route` | (none) | Block traffic that does not match any route |
+| `tun.disable-icmp-forwarding` | (none) | Disable ICMP forwarding through TUN |
+| `tun.endpoint-independent-nat` | (none) | Enable endpoint-independent NAT mapping |
+| `tun.dns-hijack` | `-start` `-end` | DNS addresses that TUN will intercept and handle |
+| `tun.route-address` | `-start` `-end` | Address ranges routed through the TUN interface |
+| `tun.route-exclude-address` | `-start` `-end` | Address ranges excluded from TUN routing |
+| `tun.include-package` | `-start` `-end` | Android package names whose traffic is forced through TUN |
+| `tun.exclude-package` | `-start` `-end` | Android package names whose traffic bypasses TUN |
+
+---
+
+## Outbound and rules
+
+| Field | Modifier | Description |
+|-------|----------|-------------|
+| `proxies` | `-start` `-end` | Proxy node list |
+| `proxy-groups` | `-start` `-end` | Proxy group list |
+| `rules` | `-start` `-end` | Routing rule list |
+| `sub-rules` | `-merge` | Sub-rule group map |
+| `proxy-providers` | `-merge` | Proxy provider configuration map |
+| `rule-providers` | `-merge` | Rule provider configuration map |
+
+---
+
+## Other config
+
+| Field | Modifier | Description |
+|-------|----------|-------------|
+| `unified-delay` | (none) | Use a unified latency measurement method for all proxies |
+| `geodata-mode` | (none) | GeoData file format mode |
+| `tcp-concurrent` | (none) | Dial multiple TCP addresses concurrently and use the fastest |
+| `find-process-mode` | (none) | Process-matching mode: `off`, `strict`, or `always` |
+| `keep-alive-interval` | (none) | TCP keep-alive interval in seconds |
+| `keep-alive-idle` | (none) | TCP keep-alive idle timeout in seconds |
+| `interface-name` | (none) | Network interface to bind outbound connections to |
+| `routing-mark` | (none) | Linux routing mark for outbound packets |
+| `geosite-matcher` | (none) | GeoSite matching engine type |
+| `global-client-fingerprint` | (none) | TLS client fingerprint applied globally to all proxies |
+| `geo-auto-update` | (none) | Automatically update GeoIP/GeoSite databases |
+| `geo-update-interval` | (none) | Database auto-update interval in minutes |
+| `profile.store-selected` | (none) | Persist the selected proxy group node across restarts |
+| `profile.store-fake-ip` | (none) | Persist the Fake-IP mapping table across restarts |

@@ -1,0 +1,112 @@
+---
+title: SubStore
+description: Use the integrated SubStore service to process, convert, and manage subscription feeds directly on your device.
+---
+
+## What SubStore is
+
+[SubStore](https://github.com/sub-store-org/Sub-Store) is an open-source subscription management tool that runs a local Node.js server. It can fetch raw subscription feeds, convert them between formats, apply transformations (filter by region, rename nodes, sort, deduplicate), and serve the processed result back as a new subscription URL.
+
+YumeBox embeds SubStore as an optional service. When running, it exposes a local web UI where you build and manage your subscription pipelines. You can then point a YumeBox profile at the processed output URL rather than the raw provider URL.
+
+<CardGroup cols={2}>
+  <Card title="Format conversion" icon="arrow-right-arrow-left">
+    Convert between Clash/mihomo, Quantumult X, Surge, and other subscription formats.
+  </Card>
+  <Card title="Node filtering" icon="filter">
+    Remove nodes by name, region, or type. Keep only what you need.
+  </Card>
+  <Card title="Transformations" icon="wand-magic-sparkles">
+    Rename nodes, sort by latency, deduplicate, and apply custom scripts.
+  </Card>
+  <Card title="Aggregation" icon="layer-group">
+    Combine multiple subscription URLs into a single merged feed.
+  </Card>
+</CardGroup>
+
+## Prerequisites
+
+SubStore requires two components that are not bundled in the main YumeBox APK:
+
+<Steps>
+  <Step title="Install the YumeBox extension package">
+    The extension package (`com.github.yumelira.yumebox.extension`) provides the Javet native library, which is the Android port of V8/Node.js used to run SubStore's JavaScript backend.
+
+    Download the extension from the [YumeBox releases page](https://github.com/YumeLira/YumeBox/releases/tag/Expand) and install it as a separate APK.
+  </Step>
+  <Step title="Download SubStore resources">
+    In the **Features** tab, scroll to the SubStore section and tap **Download resources**. YumeBox downloads:
+    - The SubStore backend bundle (`sub-store.bundle.js`) from the official releases
+    - The SubStore frontend web UI (the `dist.zip` archive)
+
+    Both are stored in YumeBox's private files directory under `Sub-Store/`.
+  </Step>
+</Steps>
+
+<Note>
+SubStore is not available on 32-bit devices. If your device runs a 32-bit Android userspace (`armeabi-v7a` without 64-bit support), the start button is disabled.
+</Note>
+
+## Enabling SubStore
+
+Once the extension is installed and resources are downloaded, open the **Features** tab:
+
+<Steps>
+  <Step title="Set the auto-start mode">
+    Under **Service status**, tap the **Start Sub-Store** selector and choose one of the auto-start options:
+    - **Disabled** — SubStore is not running
+    - **5 minutes** — SubStore starts and automatically stops after 5 minutes
+    - **10 minutes** — SubStore starts and automatically stops after 10 minutes
+    - **Always on** — SubStore runs until you stop it manually or close YumeBox
+
+    Selecting any option other than Disabled starts the service immediately if prerequisites are met.
+  </Step>
+  <Step title="Optionally enable LAN access">
+    Toggle **Allow LAN access** to bind SubStore to `0.0.0.0` instead of `127.0.0.1`. This lets other devices on your local network access the SubStore UI at your device's IP address.
+  </Step>
+</Steps>
+
+## Ports
+
+SubStore runs two internal services:
+
+| Service | Default port | Purpose |
+|---------|-------------|---------|
+| Frontend | `8080` | Serves the web UI |
+| Backend | `8081` | Handles subscription processing API requests |
+
+The full SubStore URL displayed in the Features tab follows the pattern:
+
+```
+http://127.0.0.1:8080/subs?api=http://127.0.0.1:8081
+```
+
+This URL can be pasted directly into a browser or used as the API endpoint in the SubStore web UI.
+
+## Accessing the SubStore UI
+
+While the service is running, tap the **Sub-Store** row in the Features tab. YumeBox opens the SubStore web UI using the configured open mode (in-app browser or external browser).
+
+From the SubStore UI you can:
+- Add and manage subscription sources
+- Build processing pipelines with filters and transformations
+- Preview the processed node list before using it
+- Generate output URLs to use as YumeBox profile subscriptions
+
+## Auto-stop behavior
+
+When the auto-close timer expires (after 5 or 10 minutes depending on your selection), YumeBox stops the SubStore service and resets the mode selector to **Disabled**. The service will not restart until you select a new mode.
+
+If you restart YumeBox, the SubStore service does not restart automatically — you need to re-enable it from the Features tab.
+
+<Info>
+SubStore data (your saved subscriptions and pipelines) is stored in `Sub-Store/data/` inside YumeBox's files directory and persists across app restarts.
+</Info>
+
+## Using a SubStore output URL as a profile
+
+Once you have configured a subscription pipeline in SubStore, copy the output URL from the SubStore UI and import it as a new profile in YumeBox using **Profiles → + → Subscription URL**. YumeBox will fetch the processed configuration from the locally running SubStore service.
+
+<Warning>
+SubStore must be running whenever YumeBox updates the profile. If SubStore is stopped, profile updates that depend on the SubStore URL will fail. Consider setting a longer auto-close timer or keeping SubStore always-on if you use auto-update intervals on your profiles.
+</Warning>

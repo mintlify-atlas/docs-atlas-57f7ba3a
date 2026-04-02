@@ -1,97 +1,73 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "YumeBox"
+description: "An open-source Android proxy client built on the mihomo kernel. Route your traffic with precision using powerful rules, subscription management, and flexible configuration overrides."
 ---
 
-## Setting up
+YumeBox is a free, open-source Android proxy client powered by the [mihomo](https://github.com/MetaCubeX/mihomo) kernel. It supports multiple proxy protocols, subscription-based profile management, a visual override system, and a built-in web dashboard — all on Android 8.0 and above.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Download YumeBox and get your first proxy connection running in minutes.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Subscription Profiles" icon="rss" href="/features/profiles">
+    Import and manage proxy subscriptions via URL, QR code, or clipboard.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Override System" icon="sliders" href="/features/override">
+    Customize your proxy config non-destructively using JSON modifier syntax.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Override Field Reference" icon="list" href="/override/fields">
+    Browse every supported override field and its modifier options.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## What YumeBox offers
 
-Everything you need to create world-class documentation.
+<CardGroup cols={2}>
+  <Card title="Mihomo kernel" icon="cpu">
+    Powered by the battle-tested MetaCubeX/mihomo engine with support for Shadowsocks, V2Ray, Trojan, VLESS, Hysteria, and more.
+  </Card>
+  <Card title="TUN mode" icon="network-wired">
+    Route all device traffic through the proxy using VPN mode or Root TUN mode for system-wide coverage.
+  </Card>
+  <Card title="Web dashboard" icon="monitor">
+    Manage proxy groups, monitor connections, and switch nodes through a built-in web panel — no separate app needed.
+  </Card>
+  <Card title="SubStore integration" icon="store">
+    Run an embedded SubStore server to process and transform subscription feeds before they reach the proxy.
+  </Card>
+  <Card title="Per-app access control" icon="shield">
+    Choose which apps route through the proxy and which connect directly — with package name auto-detection.
+  </Card>
+  <Card title="Config editor" icon="code">
+    Edit YAML and JSON configurations in-app with syntax highlighting and validation powered by sora-editor.
+  </Card>
+</CardGroup>
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+## Get started
 
-## Need inspiration?
+<Steps>
+  <Step title="Download the APK">
+    Visit the [GitHub Releases page](https://github.com/YumeLira/YumeBox/releases) and download the APK for your device architecture (`arm64-v8a` for most modern Android devices).
+  </Step>
+  <Step title="Import a subscription">
+    Open YumeBox, go to the **Profiles** tab, and add your subscription URL. You can also scan a QR code or paste a link from the clipboard.
+  </Step>
+  <Step title="Start the proxy">
+    Return to the home screen and tap the **Start** button. YumeBox will request VPN permission on first launch and begin routing traffic.
+  </Step>
+  <Step title="Monitor and tune">
+    Use the **Connections**, **Traffic**, and **Logs** tabs to monitor activity. Customize routing behavior using the [Override system](/features/override).
+  </Step>
+</Steps>
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+## System requirements
+
+| Requirement | Minimum |
+|---|---|
+| Android version | 8.0 (API 26) |
+| Architectures | armeabi-v7a, arm64-v8a, x86, x86_64 |
+| Root (optional) | Required for Root TUN mode only |
+
+<Note>
+YumeBox is licensed under the [AGPL-3.0 license](https://github.com/YumeLira/YumeBox/blob/main/LICENSE). Source code is available on [GitHub](https://github.com/YumeLira/YumeBox).
+</Note>

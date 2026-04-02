@@ -1,0 +1,137 @@
+---
+title: Profiles
+description: How to add, manage, and edit proxy profiles (subscriptions) in YumeBox.
+---
+
+## What is a profile?
+
+A profile is a mihomo-compatible YAML configuration file that defines your proxy servers, proxy groups, routing rules, and DNS settings. YumeBox loads the active profile into the mihomo kernel when you start the proxy.
+
+Most users get profiles from a subscription URL provided by their proxy service. When you import a URL, YumeBox downloads the configuration and stores it locally. You can also import a local YAML file or write your own from scratch using the built-in editor.
+
+## Adding a profile
+
+Tap the **+** icon in the top-right corner of the Profiles page to open the add sheet. YumeBox supports four ways to bring in a profile:
+
+<Tabs>
+  <Tab title="Subscription URL">
+    Enter the HTTPS URL of your subscription. YumeBox downloads the configuration, verifies it, and stores it locally.
+
+    When you open the add sheet, YumeBox automatically reads your clipboard. If it contains a valid `https://` URL, it pre-fills the URL field — you can confirm or clear it.
+
+    <Steps>
+      <Step title="Open the add sheet">
+        Tap the **+** icon on the Profiles page.
+      </Step>
+      <Step title="Select Subscription">
+        The type selector defaults to **Subscription**. Leave it as-is.
+      </Step>
+      <Step title="Enter the URL">
+        Paste or type the subscription URL. The name field is optional — if left blank, YumeBox uses "New profile" as the default name.
+      </Step>
+      <Step title="Confirm">
+        Tap the confirm button. YumeBox downloads the configuration and shows a progress indicator. The sheet closes automatically on success.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="Local file">
+    Import a `.yaml` or `.yml` file stored on your device.
+
+    <Steps>
+      <Step title="Select Local file">
+        In the type selector, choose **Local file**.
+      </Step>
+      <Step title="Pick a file">
+        Tap the file field to open the system file picker. Only YAML files are accepted.
+      </Step>
+      <Step title="Confirm">
+        YumeBox copies the file into its internal storage. The profile name defaults to the filename without extension.
+      </Step>
+    </Steps>
+
+    <Note>
+    After importing a local file, the profile is a static copy. Changes to the original file on disk are not reflected automatically.
+    </Note>
+  </Tab>
+  <Tab title="QR code scan">
+    Scan a QR code that encodes a subscription URL.
+
+    <Steps>
+      <Step title="Select QR scan">
+        In the type selector, choose **QR scan**. YumeBox requests camera permission if not already granted.
+      </Step>
+      <Step title="Point at the QR code">
+        The camera preview activates. Point it at a QR code containing a subscription URL.
+      </Step>
+      <Step title="Automatic detection">
+        Once YumeBox recognizes the QR code, it switches to the Subscription tab and pre-fills the URL. Confirm to complete the import.
+      </Step>
+    </Steps>
+
+    You can also tap **Select from album** to decode a QR code from an image in your photo library.
+  </Tab>
+  <Tab title="Scheme URL">
+    YumeBox registers the `yumebox://` URL scheme. Any link or app that opens a `yumebox://import?url=<encoded-url>` scheme URL will open YumeBox with the add sheet pre-filled.
+
+    This is the mechanism used by airport websites and other apps that offer one-tap import buttons. You do not need to do anything special — just tap the import link, and YumeBox handles the rest.
+  </Tab>
+</Tabs>
+
+## Managing profiles
+
+Your profiles appear as cards on the Profiles page. Each card shows the profile name, type (subscription URL or local file), and last update time.
+
+### Updating a subscription
+
+For URL-based profiles, you can re-download the latest configuration from the subscription URL:
+
+- **Update one profile** — tap the menu on a card and select Update
+- **Update all profiles** — tap the refresh icon in the top-right corner of the Profiles page. This updates all URL-based profiles in sequence.
+
+### Editing a profile
+
+Tap the menu on a card and select **Edit** to open the edit options dialog. Two actions are available:
+
+| Action | What it does |
+|--------|-------------|
+| Open config | Opens the raw YAML in the built-in code editor |
+| Edit settings | Opens the profile settings dialog where you can rename the profile, change the subscription URL, and manage override bindings |
+
+### Reordering profiles
+
+Long-press any profile card to enter drag mode, then drag it to a new position. The order is persisted immediately.
+
+### Activating a profile
+
+Tap a profile card to make it active. The active profile is the one loaded into the kernel when you start the proxy. If the proxy is already running, activating a different profile will stop it first.
+
+### Exporting and sharing
+
+Tap the menu on a card and select **Share** to open the share dialog. You can share in two ways:
+
+- **Share file** — shares the downloaded YAML configuration as a file attachment (MIME type `application/x-yaml`)
+- **Share link** — copies or shares the original subscription URL (only available for URL-based profiles)
+
+### Deleting a profile
+
+Tap the menu on a card and select **Delete**. A confirmation dialog appears before the profile is removed. Deleting the active profile while the proxy is running will stop the proxy first.
+
+## Built-in config editor
+
+YumeBox includes a YAML/JSON code editor that lets you view and modify the raw configuration of any profile. Open it via **Edit → Open config** on the profile card.
+
+The editor provides:
+- Syntax highlighting for YAML
+- Real-time syntax checking — errors are highlighted inline
+- Partial auto-completion for common mihomo configuration keys
+- A save action that writes the changes back to the local copy of the profile
+
+<Warning>
+The config editor modifies the local copy of the profile. If you later tap **Update** on the profile, the downloaded version will overwrite your edits. Use [overrides](/features/override) if you want to apply persistent customizations that survive subscription updates.
+</Warning>
+
+## Auto-update interval
+
+When editing a URL-based profile, you can set an auto-update interval (in hours). When configured, YumeBox will automatically re-fetch the subscription before starting the proxy if the profile has not been updated within that interval.
+
+Set the interval to `0` to disable automatic updates and manage updates manually.

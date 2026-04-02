@@ -1,80 +1,136 @@
 ---
 title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+description: "Download and install YumeBox, import a subscription profile, and start proxying in a few minutes."
 ---
 
-## Get started in three steps
+## Get started with YumeBox
 
-Get your documentation site running locally and make your first customization.
+Follow these steps to go from a fresh install to an active proxy connection.
 
-### Step 1: Set up your local environment
+<Steps>
+  <Step title="Download the APK from GitHub Releases">
+    Go to the [YumeBox Releases page](https://github.com/YumeLira/YumeBox/releases) and download the latest APK for your device.
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+    You will see multiple APK files listed — each targets a different CPU architecture. Download the one that matches your device (see the next step).
 
-### Step 2: Deploy your changes
+    <Card title="GitHub Releases" icon="download" href="https://github.com/YumeLira/YumeBox/releases">
+      Download the latest YumeBox APK
+    </Card>
+  </Step>
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+  <Step title="Choose the right architecture">
+    Pick the APK file that matches your device's CPU architecture:
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+    | Architecture | When to use |
+    |---|---|
+    | `arm64-v8a` | Most Android phones made in 2018 or later (64-bit ARM) |
+    | `armeabi-v7a` | Older 32-bit Android phones |
+    | `x86_64` | 64-bit Android emulators (e.g., Android Studio) |
+    | `x86` | Older 32-bit Android emulators |
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+    <Tip>
+      If you are unsure which architecture your phone uses, go to **Settings → About phone → Processor** or check your device's spec sheet. Nearly all phones from 2018 onward are `arm64-v8a`.
+    </Tip>
+  </Step>
 
-### Step 3: Go live
+  <Step title="Install the APK">
+    Open the downloaded APK file to begin installation.
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+    <Warning>
+      Android blocks installation from sources other than the Play Store by default. If prompted, tap **Settings** and enable **Install from unknown sources** (or **Allow from this source**) for your file manager or browser. You can disable this permission again after installation.
+    </Warning>
+
+    Follow the on-screen prompts to complete the installation. Once installed, open YumeBox from your app drawer.
+  </Step>
+
+  <Step title="Complete the onboarding">
+    The first time you open YumeBox, you will be guided through a short onboarding flow:
+
+    1. **Permissions** — Grant notification permission (for proxy status alerts) and app list access (for per-app routing rules). Both are optional but recommended.
+    2. **Terms** — Review and accept the terms of service and privacy policy.
+    3. **Personalize** — Choose your preferred theme mode (light, dark, or system) and accent color.
+
+    After completing onboarding, you will arrive at the home screen.
+  </Step>
+
+  <Step title="Add a subscription profile">
+    YumeBox needs a proxy configuration profile to connect. You can import one in three ways:
+
+    <Tabs>
+      <Tab title="URL import">
+        1. Tap the **Profiles** tab (or the profile card on the home screen).
+        2. Tap the **+** button to add a new profile.
+        3. Paste your subscription URL into the URL field.
+        4. Optionally enter a name for the profile — YumeBox can also fetch the name automatically from the subscription.
+        5. Tap **Save** or **Import**.
+      </Tab>
+      <Tab title="QR code">
+        1. Tap the **+** button on the Profiles screen.
+        2. Select the **QR code** option.
+        3. Point your camera at the subscription QR code.
+        4. YumeBox will import the profile automatically.
+      </Tab>
+      <Tab title="Clipboard">
+        1. Copy your subscription URL or proxy configuration to the clipboard.
+        2. Open YumeBox — it will detect a valid configuration on the clipboard and offer to import it automatically.
+        3. Confirm the import when prompted.
+      </Tab>
+    </Tabs>
+
+    <Info>
+      Subscription URLs that start with `yumebox://` or `clash://` can be imported directly using Android's intent system — tapping such a link in a browser will open YumeBox and prompt you to import.
+    </Info>
+  </Step>
+
+  <Step title="Start the proxy and grant VPN permission">
+    1. On the home screen, select the profile you just imported if it is not already active.
+    2. Tap the large **start button** (arrow icon) to start the proxy.
+    3. Android will show a VPN connection dialog the first time — tap **OK** to grant the permission.
+
+    YumeBox will start the mihomo kernel and establish the proxy connection. The home screen will show the active node name, current latency, and live traffic speed once connected.
+
+    <Note>
+      If your device is rooted and you want to use Root Tun mode (no VPN service required), you can change the proxy mode in **Settings → Network** before starting.
+    </Note>
+  </Step>
+
+  <Step title="Verify your connection">
+    Once the proxy is running, the home screen displays your current IP information. Confirm that:
+
+    - The displayed IP address differs from your real IP address.
+    - The active node name and ping are shown next to the proxy group.
+    - Upload and download speed are updating in the speed graph.
+
+    You can also test individual nodes by going to the **Proxies** tab and pulling down to trigger a latency test, or tapping a proxy group to run a speed test.
+
+    <Tip>
+      To check which app is using which proxy rule, open the **Connections** page to see a real-time list of active connections with their matched rules.
+    </Tip>
+  </Step>
+</Steps>
+
+## Required Android permissions
+
+| Permission | Purpose | Required |
+|---|---|---|
+| VPN service | Route device traffic through the proxy | Yes (standard mode) |
+| Notifications | Show proxy status and error alerts | Recommended |
+| Query all packages | Per-app access control rules | Recommended |
+| Root access | Root Tun mode (no VPN) | Optional |
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
-
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Override system" icon="layers" href="/features/override">
+    Learn how to modify subscription configs without editing the original profile.
+  </Card>
+  <Card title="Proxy features" icon="network-wired" href="/features/proxy">
+    Explore proxy modes, rule groups, and connection settings.
+  </Card>
+  <Card title="Profiles" icon="rss" href="/features/profiles">
+    Manage multiple subscription profiles and configure update schedules.
+  </Card>
+  <Card title="Access control" icon="shield" href="/settings/access-control">
+    Set per-app routing rules to control which apps use the proxy.
+  </Card>
 </CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>

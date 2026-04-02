@@ -1,0 +1,96 @@
+---
+title: Web panel
+description: Use the built-in web dashboard to manage proxy groups, monitor connections, and inspect traffic in real time.
+---
+
+## What the web panel is
+
+The web panel is a browser-based dashboard that communicates with mihomo's external controller API. While the proxy is running, the kernel exposes an HTTP API on a configurable local port. The web panel connects to that API and gives you a graphical interface for operations that go beyond what YumeBox's native screens expose.
+
+YumeBox ships with support for three panel frontends:
+
+| Panel | Description |
+|-------|-------------|
+| **Zashboard** | A modern, feature-rich dashboard with a clean interface |
+| **MetaCubeXD** | The official MetaCubeX dashboard, closely tracking mihomo's feature set |
+| **Yacd** | Yet Another Clash Dashboard — a lightweight option |
+
+All three panels connect to the same local external controller API. The choice of panel is a matter of preference.
+
+## Accessing the web panel
+
+The web panel is configured and accessed from the **Features** tab in the bottom navigation.
+
+<Steps>
+  <Step title="Open the Features tab">
+    Tap the **Features** tab in the bottom navigation bar.
+  </Step>
+  <Step title="Configure the panel">
+    Under the **Panel** section, tap **Select panel** to choose from Zashboard, MetaCubeXD, or Yacd. Set the open mode (in-app or external browser).
+  </Step>
+  <Step title="Open the panel">
+    Tap the panel URL row. If the proxy is running, the panel opens in the configured browser. If the proxy is stopped, the panel will show a connection error.
+  </Step>
+</Steps>
+
+<Note>
+The web panel is only functional when the proxy is running. The panel connects to the locally running mihomo external controller API, which is only active while the proxy service is started.
+</Note>
+
+## Selecting a panel
+
+Three panel frontends are available. All connect to the same local API — the choice is a matter of preference.
+
+| Panel | URL |
+|-------|-----|
+| **Zashboard** | [board.zash.run.place](https://board.zash.run.place) |
+| **MetaCubeXD** | [metacubex.github.io/metacubexd](https://metacubex.github.io/metacubexd) |
+| **Yacd** | [yacd.haishan.me](https://yacd.haishan.me) |
+
+Select your preferred panel in **Features → Panel → Select panel**. Set the open mode to **In-app** (opens in YumeBox's built-in browser) or **External browser** (opens your default browser).
+
+## What you can do in the panel
+
+<CardGroup cols={2}>
+  <Card title="Switch proxy groups" icon="arrow-right-arrow-left">
+    Select which node is active in each proxy group. Changes take effect immediately without restarting the proxy.
+  </Card>
+  <Card title="Test node latency" icon="timer">
+    Trigger latency tests for individual nodes or entire groups. Results are displayed inline.
+  </Card>
+  <Card title="Monitor connections" icon="list">
+    See all active and recently closed connections, including the matched rule and proxy chain for each one.
+  </Card>
+  <Card title="Inspect real-time traffic" icon="chart-line">
+    View live upload and download rates broken down by connection.
+  </Card>
+  <Card title="Manage rules" icon="filter">
+    Inspect the active rule set and, in some panels, temporarily override routing decisions.
+  </Card>
+  <Card title="View DNS cache" icon="database">
+    Inspect resolved hostnames and flush the DNS cache if needed.
+  </Card>
+</CardGroup>
+
+## External controller configuration
+
+The external controller port and optional API secret are configured in your profile's YAML under the `external-controller` field, or through an override if you do not want to edit the subscription directly.
+
+```yaml
+external-controller: 127.0.0.1:9090
+secret: your-secret-here
+```
+
+<Warning>
+If your profile already sets `external-controller`, YumeBox uses that value. If it does not, YumeBox injects a default value (typically `127.0.0.1:9090`) through its system preset override so the panel can always connect.
+</Warning>
+
+The panel URL is constructed from the configured host and port. When **Allow LAN access** is enabled in the SubStore settings (which also affects the panel host), the external controller binds to `0.0.0.0` instead of `127.0.0.1`, making it accessible from other devices on your local network.
+
+## Security
+
+If your profile sets a `secret` value for the external controller, all panel requests include it in the `Authorization` header. The panel frontend handles this automatically — you do not need to enter it manually when using the in-app or external browser open modes, as YumeBox appends the secret to the panel URL.
+
+<Warning>
+Avoid enabling LAN access on untrusted networks without setting a strong secret. Any device on the same network can control your proxy through the external controller API.
+</Warning>

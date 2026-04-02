@@ -1,0 +1,143 @@
+---
+title: Proxy engine
+description: How YumeBox routes traffic using the mihomo kernel, the supported protocols, operating modes, and what you can monitor while the proxy is running.
+---
+
+## The mihomo kernel
+
+YumeBox delegates all traffic routing to [mihomo](https://github.com/MetaCubeX/mihomo), a high-performance proxy kernel maintained by the MetaCubeX project. The kernel handles rule matching, DNS resolution, protocol negotiation, and traffic forwarding. YumeBox provides the Android interface on top: it manages the kernel lifecycle, exposes configuration through profiles, and surfaces runtime data on the home screen.
+
+When you tap the start button, YumeBox loads your active profile, configures the kernel with the chosen operating mode, and brings up the tunnel or VPN service. All subsequent traffic decisions are made by the kernel according to your profile rules.
+
+## Supported proxy protocols
+
+The mihomo kernel supports a broad set of proxy protocols. YumeBox inherits all of them through the profile configuration:
+
+<CardGroup cols={2}>
+  <Card title="Shadowsocks" icon="shield">
+    AEAD-encrypted proxy with a wide range of cipher options. Supports the ShadowsocksR variant.
+  </Card>
+  <Card title="V2Ray / VMess" icon="server">
+    VMess and VLESS over TCP, WebSocket, HTTP/2, gRPC, and QUIC transports.
+  </Card>
+  <Card title="Trojan" icon="lock">
+    TLS-disguised proxy designed to blend with HTTPS traffic.
+  </Card>
+  <Card title="Hysteria / Hysteria2" icon="bolt">
+    UDP-based protocols built on QUIC for high-throughput and high-latency links.
+  </Card>
+  <Card title="TUIC" icon="network">
+    QUIC-based protocol with multiplexing and 0-RTT handshake support.
+  </Card>
+  <Card title="WireGuard" icon="key">
+    Modern VPN protocol usable as a proxy outbound within mihomo rules.
+  </Card>
+</CardGroup>
+
+<Note>
+Protocol availability depends on your subscription or manually written profile. YumeBox does not add or remove protocols — the kernel handles them transparently.
+</Note>
+
+## Operating modes
+
+YumeBox supports three traffic capture modes. You choose the default in **Settings → Network settings**; you can also switch modes when starting the proxy from the home screen.
+
+<AccordionGroup>
+  <Accordion title="VPN mode (TUN via Android VPN service)">
+    The default mode. YumeBox registers an Android VPN service and creates a virtual TUN interface through the standard `VpnService` API. All device traffic is routed into this interface without requiring root.
+
+    Available options in this mode:
+    - **Bypass private networks** — exclude RFC 1918 addresses from the tunnel
+    - **DNS hijack** — intercept DNS queries and forward them through the kernel
+    - **Allow bypass** — let apps opt out of the VPN with `BIND_NOT_AFFECTED_BY_SPLIT_TUNNELING`
+    - **System proxy** — also set a system-level HTTP proxy alongside the TUN interface
+    - **IPv6 support** — route IPv6 traffic through the tunnel
+    - **TUN stack** — choose between System, GVisor, or Mixed TCP/IP stack implementations
+  </Accordion>
+  <Accordion title="Root TUN mode">
+    Uses a TUN interface created directly via root privileges, bypassing the Android VPN service entirely. This avoids the Android VPN icon in the status bar and removes certain OS-level restrictions.
+
+    Requires a rooted device. Additional options available in this mode include auto-route, strict route, auto-redirect, configurable interface name and MTU, and a choice between redir-host and fake-IP DNS modes.
+  </Accordion>
+  <Accordion title="System proxy (HTTP/S proxy)">
+    Registers a system-level HTTP and HTTPS proxy. Only apps that respect the system proxy setting will route through the kernel. This mode does not require VPN permission and does not intercept non-HTTP traffic.
+  </Accordion>
+</AccordionGroup>
+
+<Warning>
+VPN mode requires Android to grant VPN permission. The first time you start the proxy in VPN mode, Android will display a permission dialog. If you deny it, the proxy will not start.
+</Warning>
+
+## Starting and stopping the proxy
+
+The home screen is where you control the proxy lifecycle.
+
+<Steps>
+  <Step title="Select a profile">
+    If you have more than one profile, tap the profile name at the top of the home screen to choose which one to activate. The active profile is loaded into the kernel when you start.
+  </Step>
+  <Step title="Tap the start button">
+    The large button in the center starts or stops the proxy. While starting, the button shows a "Preparing" indicator. Once the kernel is running, the button reflects the active state.
+  </Step>
+  <Step title="Monitor the connection">
+    Once running, the home screen shows:
+    - The currently selected proxy node name and its measured latency in milliseconds
+    - Your external IP address (updated in real time via IP monitoring)
+    - A live speed chart displaying combined upload and download throughput, sampled once per second across a 24-sample rolling window
+  </Step>
+  <Step title="Switch nodes">
+    Tap the speed chart or navigate to the proxy nodes page to change which node or proxy group is active without restarting the kernel.
+  </Step>
+</Steps>
+
+<Tip>
+Tap the speed chart on the home screen to go directly to the traffic statistics page.
+</Tip>
+
+## Connection monitoring
+
+The **Connections** page lists every connection the kernel is currently handling (or has recently closed). Open it from the bottom navigation.
+
+Each connection card shows the destination host, the matched rule that routed it, the proxy chain used, and the bytes transferred. Tap a card to see the full detail sheet.
+
+You can filter and sort connections:
+
+| Sort mode | Description |
+|-----------|-------------|
+| Time | Newest connections first (default) |
+| Upload | Connections sorted by bytes uploaded |
+| Download | Connections sorted by bytes downloaded |
+| Host | Alphabetical by destination hostname |
+
+Use the search icon in the top bar to filter connections by hostname or IP address. The **Active** tab shows open connections; the **Closed** tab shows recently terminated ones.
+
+## Traffic statistics
+
+The **Traffic statistics** page shows aggregated bandwidth data over time, accessible from the bottom navigation.
+
+- **Today** — total bytes transferred today, with a comparison to yesterday's usage
+- **Week** — total bytes transferred in the current week
+
+A bar chart visualizes traffic per time period. Tap any bar to see the exact value for that period.
+
+<Note>
+Traffic statistics are recorded locally on the device. They persist across proxy restarts and app restarts.
+</Note>
+
+## Logs
+
+YumeBox exposes the kernel's log stream through a dedicated log screen. Logs are useful for diagnosing rule mismatches, protocol errors, and DNS issues.
+
+Available log levels (configured in your profile's `log-level` field or via an override):
+
+| Level | What is logged |
+|-------|---------------|
+| `silent` | No output |
+| `error` | Critical failures only |
+| `warning` | Non-fatal issues |
+| `info` | General operational events (recommended) |
+| `debug` | Verbose output including rule evaluation details |
+
+<Warning>
+Debug logging produces a large volume of output and may affect performance. Use it only when troubleshooting a specific issue.
+</Warning>

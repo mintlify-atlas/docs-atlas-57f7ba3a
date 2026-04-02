@@ -1,0 +1,81 @@
+---
+title: "Introduction"
+description: "YumeBox is an open-source Android proxy client built on the mihomo kernel, offering flexible rule-based routing, subscription management, and a built-in web panel."
+---
+
+## What is YumeBox?
+
+YumeBox is an open-source Android client based on the [mihomo](https://github.com/MetaCubeX/mihomo) kernel (formerly known as Clash.Meta). It provides stable, rule-based proxy routing with support for modern proxy protocols and flexible configuration via subscription profiles and an override system.
+
+YumeBox is actively developed and licensed under the GNU Affero General Public License v3.
+
+## Key features
+
+<CardGroup cols={2}>
+  <Card title="mihomo kernel" icon="cpu">
+    Powered by MetaCubeX/mihomo for stable and reliable proxy routing with broad protocol support.
+  </Card>
+  <Card title="Override system" icon="layers">
+    Apply layered configuration overrides to subscriptions using suffix modifiers (`start`, `end`, `merge`, `force`) without editing the original profile.
+  </Card>
+  <Card title="Subscription management" icon="rss">
+    Import profiles via URL, QR code, or clipboard. Edit subscription URLs, sort profiles by drag-and-drop, and update them with one tap.
+  </Card>
+  <Card title="Web panel" icon="monitor">
+    Built-in web panel for real-time proxy management, node selection, and connection monitoring.
+  </Card>
+  <Card title="SubStore support" icon="store">
+    Optional SubStore integration for advanced subscription conversion and management.
+  </Card>
+  <Card title="Traffic statistics" icon="chart-bar">
+    Live upload/download speed graph, per-connection traffic tracking, and a dedicated connections page.
+  </Card>
+  <Card title="Access control" icon="shield">
+    Per-app proxy rules with automatic package name detection. Import and export access control lists via clipboard.
+  </Card>
+  <Card title="Root Tun mode" icon="network-wired">
+    Root Tun support for transparent proxying without the Android VPN service, for rooted devices.
+  </Card>
+</CardGroup>
+
+## Supported proxy protocols
+
+YumeBox inherits full protocol support from the mihomo kernel. Supported protocols include:
+
+- **Shadowsocks** and **ShadowsocksR**
+- **V2Ray** (VMess, VLESS)
+- **Trojan**
+- **Hysteria** and **Hysteria2**
+- **TUIC**
+- **WireGuard**
+- **SOCKS5** and **HTTP** proxies
+
+For the complete and up-to-date protocol list, refer to the [mihomo configuration documentation](https://wiki.metacubex.one/config/).
+
+## System requirements
+
+| Requirement | Details |
+|---|---|
+| Android version | Android 8.0 (API 26) or higher |
+| Supported architectures | `arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64` |
+| Kernel | mihomo |
+| Root (optional) | Required only for Root Tun mode |
+
+<Tip>
+  Most modern Android phones (2018 and later) use the `arm64-v8a` architecture. Use `armeabi-v7a` only for older 32-bit devices.
+</Tip>
+
+## Where to get help
+
+<CardGroup cols={2}>
+  <Card title="GitHub Issues" icon="github" href="https://github.com/YumeLira/YumeBox/issues">
+    Report bugs or submit feature requests. Search existing issues before opening a new one.
+  </Card>
+  <Card title="Telegram community" icon="message-circle" href="https://t.me/OOM_Group">
+    Join the @OOM_Group channel for discussion, announcements, and community support.
+  </Card>
+</CardGroup>
+
+<Note>
+  YumeBox is under active development. If you find it useful, consider starring the [GitHub repository](https://github.com/YumeLira/YumeBox) to support continued development.
+</Note>

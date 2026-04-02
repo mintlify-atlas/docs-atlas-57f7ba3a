@@ -1,0 +1,78 @@
+{
+  "projectType": "saas",
+  "projectName": "YumeBox",
+  "projectDescription": "An open-source Android proxy client built on the mihomo kernel, supporting multiple protocols, subscription management, and flexible override configuration.",
+  "theme": "almond",
+  "primaryColor": "#c3dbfb",
+  "lightColor": null,
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Getting Started",
+        "groups": [
+          {
+            "group": "Introduction",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "changelog"
+            ]
+          },
+          {
+            "group": "Core Features",
+            "pages": [
+              "features/proxy",
+              "features/profiles",
+              "features/override",
+              "features/web-panel",
+              "features/substore"
+            ]
+          },
+          {
+            "group": "App Settings",
+            "pages": [
+              "settings/appearance",
+              "settings/network",
+              "settings/access-control"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Override Reference",
+        "groups": [
+          {
+            "group": "Override System",
+            "pages": [
+              "override/index",
+              "override/fields"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Mihomo kernel-based proxy engine with multi-protocol support (Shadowsocks, V2Ray, Trojan, VLESS, Hysteria, etc.)",
+    "Subscription profile management with URL import, QR code scan, and clipboard auto-detection",
+    "Powerful override system with JSON modifier syntax (-start, -end, -merge, -force) for non-destructive config customization",
+    "TUN mode support (VPN and Root modes) for system-wide traffic routing",
+    "Built-in web dashboard for real-time proxy management and monitoring",
+    "SubStore integration for advanced subscription management",
+    "Per-app access control to include or exclude apps from proxy",
+    "Real-time traffic statistics, connection logs, and node latency testing",
+    "Custom theme colors, dark/light mode, and UI scale adjustments",
+    "Built-in YAML/JSON config editor with syntax checking",
+    "GeoX database auto-update and geo-based routing rules",
+    "Multi-architecture APK builds: armeabi-v7a, arm64-v8a, x86, x86_64"
+  ],
+  "publicApiSurface": [
+    "Override config: JSON fields with modifiers (-start, -end, -merge, -force)",
+    "Override fields: mode, log-level, ipv6, allow-lan, mixed-port, dns.*, tun.*, rules, proxies, proxy-groups",
+    "Subscription import via URL scheme, clipboard, QR code",
+    "External controller API (mihomo REST API)",
+    "Custom User-Agent for subscription requests",
+    "GeoX URL configuration for custom geo databases"
+  ]
+}
